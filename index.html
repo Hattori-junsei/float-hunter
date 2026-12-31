@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1017" />
+  <title>FLOAT HUNTER — Tactical Case & Market</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="rank-pill" id="rank-badge" title="クリックで図鑑・実績を確認">
+          <span class="rank-icon" id="rank-icon">◈</span>
+          <span class="rank-name" id="rank-name">SILVER I</span>
+        </div>
+        <div class="balance-wrap">
+          <span class="balance-amount" id="balance-display">$25.00</span>
+          <span class="debt-badge hidden" id="debt-badge">借金 $0</span>
+        </div>
+      </div>
+      <div class="top-right">
+        <button class="icon-btn" id="btn-collection" aria-label="図鑑" title="コレクション図鑑">
+          <span>📖</span>
+          <span class="mini-count" id="collection-count">0</span>
+        </button>
+        <button class="icon-btn" id="btn-sound" aria-label="サウンド切替" title="サウンド切替">🔊</button>
+      </div>
+    </header>
+
+    <!-- Live Market Ticker -->
+    <div class="news-ticker" id="news-ticker">
+      <span class="ticker-tag">MARKET</span>
+      <span class="ticker-text" id="ticker-text">相場安定中 — 掘り出し物を探せ</span>
+    </div>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-content" id="main-content">
+      <!-- TAB 1: CASE OPENING -->
+      <section class="tab-panel active" id="tab-open">
+        <!-- Case Selector Strip -->
+        <div class="case-selector" id="case-selector"></div>
+
+        <!-- Active Case Stage -->
+        <div class="case-stage" id="case-stage">
+          <div class="stage-header">
+            <div>
+              <h2 class="case-title" id="active-case-name">OPERATION ALPHA</h2>
+              <p class="case-subtitle" id="active-case-desc">基本コレクション • ナイフ＆レアパターン排出</p>
+            </div>
+            <button class="pill-btn small" id="btn-case-contents">中身一覧</button>
+          </div>
+
+          <!-- Roulette Reels Container (supports 1-3 simultaneous reels) -->
+          <div class="reels-wrapper" id="reels-wrapper">
+            <div class="reel-container" data-reel="0">
+              <div class="reel-pointer-top"></div>
+              <div class="reel-pointer-bottom"></div>
+              <div class="reel-center-line"></div>
+              <div class="reel-track" id="reel-track-0"></div>
+            </div>
+          </div>
+
+          <!-- Open Controls -->
+          <div class="open-controls">
+            <div class="multi-toggle" id="multi-toggle">
+              <button class="seg-btn active" data-count="1">1連</button>
+              <button class="seg-btn locked" data-count="2">2連 🔒</button>
+              <button class="seg-btn locked" data-count="3">3連 🔒</button>
+            </div>
+            <label class="turbo-check">
+              <input type="checkbox" id="turbo-toggle" />
+              <span>高速</span>
+            </label>
+          </div>
+
+          <button class="primary-cta open-btn" id="btn-open-case">
+            <span class="cta-main">ケースを開封</span>
+            <span class="cta-price" id="open-price">$2.50</span>
+          </button>
+
+          <!-- Bailout / Loan Banner (shown when broke) -->
+          <div class="bailout-card hidden" id="bailout-card">
+            <div class="bailout-text">
+              <strong>資金不足！</strong>
+              <span>スポンサー融資（$15.00 / 返済$18.00）で再起しますか？</span>
+            </div>
+            <button class="danger-btn" id="btn-take-loan">融資を受ける</button>
+          </div>
+
+          <!-- Recent Pulls Mini Feed -->
+          <div class="recent-section">
+            <div class="section-label">直近のドロップ</div>
+            <div class="recent-strip" id="recent-strip">
+              <div class="empty-hint">ケースを開封するとここに履歴が表示されます</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INVENTORY -->
+      <section class="tab-panel" id="tab-inv">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">倉庫 <span class="count-badge" id="inv-count">0</span></h2>
+            <div class="sub-stat">総資産価値: <strong id="inv-total-value">$0.00</strong></div>
+          </div>
+          <div class="header-actions">
+            <select id="inv-sort" class="compact-select" aria-label="並び替え">
+              <option value="value_desc">高額順</option>
+              <option value="newest">新しい順</option>
+              <option value="float_asc">低Float順</option>
+              <option value="rarity_desc">レア度順</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-chips" id="inv-filters">
+          <button class="chip active" data-filter="all">すべて</button>
+          <button class="chip" data-filter="special">★レア個体</button>
+          <button class="chip" data-filter="gold">金</button>
+          <button class="chip" data-filter="red">赤</button>
+          <button class="chip" data-filter="pink">ピンク</button>
+          <button class="chip" data-filter="purple">紫</button>
+          <button class="chip" data-filter="blue">青</button>
+        </div>
+
+        <div class="bulk-bar">
+          <button class="ghost-btn small" id="btn-sell-blues">未ロック青を一括売却</button>
+          <button class="ghost-btn small" id="btn-sell-all-unlocked">未ロック全売却</button>
+        </div>
+
+        <div class="skin-grid" id="inv-grid"></div>
+      </section>
+
+      <!-- TAB 3: TRADE-UP CONTRACT & UPGRADER -->
+      <section class="tab-panel" id="tab-trade">
+        <div class="subtab-bar">
+          <button class="subtab-btn active" data-sub="tradeup">トレードアップ (10個合成)</button>
+          <button class="subtab-btn" data-sub="upgrader">アップグレーダー</button>
+        </div>
+
+        <!-- Subpanel A: Trade-Up Contract -->
+        <div class="subpanel active" id="sub-tradeup">
+          <div class="info-banner">
+            <strong>本家数式トレードアップ：</strong>同レアリティ10個を合成→1ランク上へ。<br />
+            コレクション比率＝排出確率、平均Float値が結果に直結します！
+          </div>
+
+          <div class="trade-rarity-row" id="trade-rarity-row">
+            <button class="chip active" data-tr="blue">青 → 紫</button>
+            <button class="chip" data-tr="purple">紫 → ピンク</button>
+            <button class="chip" data-tr="pink">ピンク → 赤</button>
+          </div>
+
+          <!-- 10 Slots -->
+          <div class="trade-slots" id="trade-slots"></div>
+
+          <!-- Trade-Up Live Preview -->
+          <div class="trade-preview" id="trade-preview">
+            <div class="trade-stats-row">
+              <span>投入数: <strong id="trade-count">0 / 10</strong></span>
+              <span>平均Float: <strong id="trade-avg-float">-</strong></span>
+            </div>
+            <div class="trade-outcomes" id="trade-outcomes">
+              <div class="empty-hint">下の倉庫から10個タップするか「自動投入」を押してください</div>
+            </div>
+          </div>
+
+          <div class="trade-actions">
+            <button class="ghost-btn" id="btn-trade-autofill-cheap">格安10個を自動投入</button>
+            <button class="ghost-btn" id="btn-trade-autofill-low">低Float10個</button>
+            <button class="ghost-btn" id="btn-trade-clear">クリア</button>
+          </div>
+
+          <button class="primary-cta trade-exec-btn" id="btn-trade-exec" disabled>
+            契約を実行（10個消費）
+          </button>
+
+          <div class="section-label">選択可能な素材（未ロック）</div>
+          <div class="skin-grid compact" id="trade-source-grid"></div>
+        </div>
+
+        <!-- Subpanel B: Upgrader -->
+        <div class="subpanel" id="sub-upgrader">
+          <div class="info-banner">
+            <strong>アップグレーダー：</strong>手持ちスキンを1点賭けして倍率アップ！<br />
+            成功すれば高額スキンへ進化、失敗すれば消滅。
+          </div>
+
+          <div class="upgrader-wheel-wrap">
+            <div class="wheel-pointer">▼</div>
+            <svg class="upgrader-svg" viewBox="0 0 200 200" id="upgrader-svg">
+              <circle cx="100" cy="100" r="86" fill="#141923" stroke="#252e40" stroke-width="18" />
+              <circle id="upgrader-arc" cx="100" cy="100" r="86" fill="none" stroke="#22c55e" stroke-width="18"
+                stroke-dasharray="0 541" transform="rotate(-90 100 100)" />
+              <g id="upgrader-needle" transform="rotate(0 100 100)">
+                <line x1="100" y1="100" x2="100" y2="20" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+                <circle cx="100" cy="100" r="8" fill="#ffffff" />
+              </g>
+            </svg>
+            <div class="wheel-center-info">
+              <div class="wheel-chance" id="upgrader-chance">45.0%</div>
+              <div class="wheel-mult" id="upgrader-mult-label">2.0x</div>
+            </div>
+          </div>
+
+          <div class="mult-selector" id="mult-selector">
+            <button class="chip" data-mult="1.5">1.5x (62%)</button>
+            <button class="chip active" data-mult="2">2x (46%)</button>
+            <button class="chip" data-mult="5">5x (18.5%)</button>
+            <button class="chip" data-mult="10">10x (9.2%)</button>
+          </div>
+
+          <div class="upgrader-selected" id="upgrader-selected">
+            <div class="empty-hint">賭けるスキンを下から1つ選択してください</div>
+          </div>
+
+          <button class="primary-cta" id="btn-upgrade-spin" disabled>アップグレード挑戦</button>
+
+          <div class="section-label">賭けるスキンを選択（未ロック）</div>
+          <div class="skin-grid compact" id="upgrader-source-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LIVE MARKET (SNIPE) -->
+      <section class="tab-panel" id="tab-market">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">中古マーケット</h2>
+            <div class="sub-stat">次回出品更新: <strong id="market-timer">30s</strong></div>
+          </div>
+          <button class="pill-btn small" id="btn-market-refresh">即時更新 ($1)</button>
+        </div>
+
+        <div class="trend-card" id="trend-card">
+          <div class="trend-badge">現在のトレンド</div>
+          <div class="trend-body" id="trend-body">相場は安定しています</div>
+        </div>
+
+        <div class="info-banner small">
+          💡 たまに<strong>超低Float</strong>や<strong>Blue Gem / Sapphire</strong>が相場を知らないNPCから格安出品されます。見つけたら即スナイプ！
+        </div>
+
+        <div class="market-list" id="market-list"></div>
+      </section>
+
+      <!-- TAB 5: UPGRADES & RANK -->
+      <section class="tab-panel" id="tab-skills">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">スキル＆ランク</h2>
+            <div class="sub-stat">累計獲得価値: <strong id="stat-lifetime">$0.00</strong></div>
+          </div>
+        </div>
+
+        <!-- Rank Progress Card -->
+        <div class="rank-card">
+          <div class="rank-card-top">
+            <div>
+              <div class="rank-card-label">CURRENT RANK</div>
+              <div class="rank-card-name" id="rank-card-name">SILVER I</div>
+            </div>
+            <div class="rank-card-next" id="rank-card-next">次ランク: $100</div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="rank-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="rank-perks" id="rank-perks"></div>
+        </div>
+
+        <!-- Debt Repayment Card (if in debt) -->
+        <div class="debt-card hidden" id="debt-card">
+          <div>
+            <strong>スポンサー融資 残高: <span id="debt-card-amount">$0.00</span></strong>
+            <p>返済するとペナルティ（売却時自動天引き15%）が解除されます。</p>
+          </div>
+          <button class="pill-btn" id="btn-repay-debt">全額返済</button>
+        </div>
+
+        <div class="section-label">永続アップグレード</div>
+        <div class="upgrade-list" id="upgrade-list"></div>
+
+        <div class="danger-zone">
+          <button class="ghost-btn small danger-text" id="btn-reset-save">セーブデータを初期化</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="open">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label">開封</span>
+      </button>
+      <button class="nav-btn" data-tab="inv">
+        <span class="nav-icon">🎒</span>
+        <span class="nav-label">倉庫</span>
+      </button>
+      <button class="nav-btn" data-tab="trade">
+        <span class="nav-icon">⚗️</span>
+        <span class="nav-label">合成</span>
+      </button>
+      <button class="nav-btn" data-tab="market">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">市場</span>
+        <span class="nav-dot hidden" id="market-dot"></span>
+      </button>
+      <button class="nav-btn" data-tab="skills">
+        <span class="nav-icon">⚡</span>
+        <span class="nav-label">強化</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Reveal / Drop Modal -->
+  <div class="modal-backdrop hidden" id="reveal-modal">
+    <div class="modal-card reveal-card" id="reveal-card">
+      <div class="reveal-header" id="reveal-header">UNBOXED!</div>
+      <div class="reveal-items" id="reveal-items"></div>
+      <div class="reveal-actions">
+        <button class="ghost-btn" id="btn-reveal-sell-all">すべて即売却 (<span id="reveal-sell-val">$0</span>)</button>
+        <button class="primary-cta" id="btn-reveal-keep">倉庫へ保管</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skin Inspect Modal -->
+  <div class="modal-backdrop hidden" id="inspect-modal">
+    <div class="modal-card inspect-card">
+      <button class="modal-close" id="btn-inspect-close">✕</button>
+      <div id="inspect-body"></div>
+    </div>
+  </div>
+
+  <!-- Case Contents / Collection Modal -->
+  <div class="modal-backdrop hidden" id="info-modal">
+    <div class="modal-card info-modal-card">
+      <div class="info-modal-head">
+        <h3 id="info-modal-title">一覧</h3>
+        <button class="modal-close" id="btn-info-close">✕</button>
+      </div>
+      <div class="info-modal-body" id="info-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Screen Flash FX -->
+  <div class="screen-flash" id="screen-flash"></div>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/svg.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
